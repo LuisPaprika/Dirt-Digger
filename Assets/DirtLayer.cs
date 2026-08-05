@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 public class DirtLayer : MonoBehaviour
 {
     public InputSystem_Actions inputActions { get; private set; }
-    private bool[,] dirtGrid = new bool[120, 80];
+    private bool[,] dirtGrid = new bool[25, 10];
     private SpriteRenderer spriteRenderer;
     private Texture2D maskTexture;
 
@@ -34,7 +34,7 @@ public class DirtLayer : MonoBehaviour
     private void CreateMask()
     {
         Texture2D spriteTexture = spriteRenderer.sprite.texture;
-        maskTexture = new Texture2D(spriteTexture.width, spriteTexture.height, TextureFormat.RGBA32, false);
+        maskTexture = new Texture2D(dirtGrid.GetLength(0), dirtGrid.GetLength(1), TextureFormat.RGBA32, false);
 
         Color[] colors = new Color[spriteTexture.width * spriteTexture.height];
 
@@ -43,13 +43,17 @@ public class DirtLayer : MonoBehaviour
             colors[i] = Color.white;
         }
 
+        maskTexture.filterMode = FilterMode.Point;
+        maskTexture.wrapMode = TextureWrapMode.Clamp;
         maskTexture.SetPixels(colors);
         maskTexture.Apply();
+
+        spriteRenderer.material.SetTexture("_MaskTex", maskTexture);
     }
 
-    private Vector2Int WorldToGrid(Vector2 wordlPosition)
+    private Vector2Int WorldToGrid(Vector2 worldPosition)
     {
-        Vector2 localPosition = transform.InverseTransformPoint(wordlPosition);
+        Vector2 localPosition = transform.InverseTransformPoint(worldPosition);
         Bounds bounds = gameObject.GetComponent<SpriteRenderer>().sprite.bounds;
         float normalizedX =
             Mathf.InverseLerp(
@@ -88,6 +92,13 @@ public class DirtLayer : MonoBehaviour
             return;
         }
 
-        Debug.Log("Clicked grid: " + WorldToGrid(mouseWorldPosition));
+        Vector2Int clickedGrid = WorldToGrid(mouseWorldPosition);
+        int gridX = clickedGrid.x;
+        int gridY = clickedGrid.y;
+        Debug.Log(clickedGrid);
+
+        maskTexture.SetPixel(gridX, gridY, Color.clear);
+
+        maskTexture.Apply();
     }
 }
