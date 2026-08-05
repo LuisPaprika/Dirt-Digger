@@ -20,7 +20,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Dirt
+  m_Name: DirtLayer
   m_Shader: {fileID: -6465566751694194690, guid: df55736e4396dfc41956bc47a35a8c0f, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0

@@ -3,8 +3,10 @@ using UnityEngine.InputSystem;
 
 public class DirtLayer : MonoBehaviour
 {
+    [SerializeField] private GameObject hiddenItemPrefab;
+    [SerializeField] private HiddenItemData itemData;
     public InputSystem_Actions inputActions { get; private set; }
-    private bool[,] dirtGrid = new bool[10, 6];
+    private bool[,] dirtGrid = new bool[15, 10];
     private SpriteRenderer spriteRenderer;
     private Texture2D maskTexture;
 
@@ -29,6 +31,32 @@ public class DirtLayer : MonoBehaviour
         }
 
         CreateMask();
+        SpawnHiddenItem(itemData, new Vector2Int(0, 0));
+    }
+
+    private void SpawnHiddenItem(HiddenItemData itemData, Vector2Int gridPosition)
+    {
+        Vector2 position = GridToWorld(gridPosition);
+
+        GameObject obj = Instantiate(
+            hiddenItemPrefab,
+            position,
+            Quaternion.identity
+        );
+
+        HiddenItemObject item = obj.GetComponent<HiddenItemObject>();
+
+        item.Setup(itemData);
+    }
+
+    private Vector2Int GridToWorld(Vector2Int grid)
+    {
+        float cellSize = 1f;
+
+        return new Vector2Int(
+            Mathf.RoundToInt(grid.x * cellSize),
+            Mathf.RoundToInt(grid.y * cellSize)
+        );
     }
 
     private void CreateMask()
