@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 public class DirtLayer : MonoBehaviour
 {
     public InputSystem_Actions inputActions { get; private set; }
-    private bool[,] dirtGrid = new bool[25, 10];
+    private bool[,] dirtGrid = new bool[10, 6];
     private SpriteRenderer spriteRenderer;
     private Texture2D maskTexture;
 
@@ -33,10 +33,9 @@ public class DirtLayer : MonoBehaviour
 
     private void CreateMask()
     {
-        Texture2D spriteTexture = spriteRenderer.sprite.texture;
         maskTexture = new Texture2D(dirtGrid.GetLength(0), dirtGrid.GetLength(1), TextureFormat.RGBA32, false);
 
-        Color[] colors = new Color[spriteTexture.width * spriteTexture.height];
+        Color[] colors = new Color[dirtGrid.GetLength(0) * dirtGrid.GetLength(1)];
 
         for (int i = 0; i < colors.Length; i++)
         {
