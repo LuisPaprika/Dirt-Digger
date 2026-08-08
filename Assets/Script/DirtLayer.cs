@@ -6,12 +6,22 @@ public class DirtLayer : MonoBehaviour
     [SerializeField] private GameObject hiddenItemPrefab;
     [SerializeField] private HiddenItemData itemData;
     public InputSystem_Actions inputActions { get; private set; }
+    public static DirtLayer Instance { get; private set; }
     private bool[,] dirtGrid = new bool[15, 10];
     private SpriteRenderer spriteRenderer;
     private Texture2D maskTexture;
 
     void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(this);
+        }
+        else
+        {
+            Instance = this;
+        }
+
         inputActions = new InputSystem_Actions();
         inputActions.Enable();
 
@@ -31,17 +41,17 @@ public class DirtLayer : MonoBehaviour
         }
 
         CreateMask();
-        SpawnHiddenItem(itemData, new Vector2Int(5, 10));
+        SpawnHiddenItem(itemData, new Vector2Int(5, 5));
     }
 
-    private void SpawnHiddenItem(HiddenItemData itemData, Vector2Int gridPosition)
+    private void SpawnHiddenItem(HiddenItemData itemData, Vector2Int dirtGridPosition)
     {
 
-        Vector2 position = GridToWorld(gridPosition);
+        Vector2 worldPosition = DirtGridToWorld(dirtGridPosition);
 
         GameObject obj = Instantiate(
             hiddenItemPrefab,
-            position,
+            worldPosition,
             Quaternion.identity
         );
 
@@ -50,7 +60,7 @@ public class DirtLayer : MonoBehaviour
         item.Setup(itemData);
     }
 
-    private Vector3 GridToWorld(Vector2Int grid)
+    public Vector3 DirtGridToWorld(Vector2Int grid)
     {
         SpriteRenderer sr = GetComponent<SpriteRenderer>();
 
@@ -83,6 +93,17 @@ public class DirtLayer : MonoBehaviour
         return transform.TransformPoint(localPosition);
     }
 
+    public bool IsDirt(Vector2Int grid)
+    {
+        if (grid.x < 0 || grid.x >= dirtGrid.GetLength(0) ||
+            grid.y < 0 || grid.y >= dirtGrid.GetLength(1))
+        {
+            return false;
+        }
+
+        return dirtGrid[grid.x, grid.y];
+    }
+
     private void CreateMask()
     {
         maskTexture = new Texture2D(dirtGrid.GetLength(0), dirtGrid.GetLength(1), TextureFormat.RGBA32, false);
@@ -102,7 +123,7 @@ public class DirtLayer : MonoBehaviour
         spriteRenderer.material.SetTexture("_MaskTex", maskTexture);
     }
 
-    private Vector2Int WorldToGrid(Vector2 worldPosition)
+    public Vector2Int WorldToDirtGrid(Vector2 worldPosition)
     {
         Vector2 localPosition = transform.InverseTransformPoint(worldPosition);
         Bounds bounds = gameObject.GetComponent<SpriteRenderer>().sprite.bounds;
@@ -131,6 +152,7 @@ public class DirtLayer : MonoBehaviour
 
         return new Vector2Int(x, y);
     }
+    
 
     private void HandleClick()
     {
@@ -143,12 +165,12 @@ public class DirtLayer : MonoBehaviour
             return;
         }
 
-        Vector2Int clickedGrid = WorldToGrid(mouseWorldPosition);
+        Vector2Int clickedGrid = WorldToDirtGrid(mouseWorldPosition);
         int gridX = clickedGrid.x;
         int gridY = clickedGrid.y;
-        Debug.Log(clickedGrid);
 
         maskTexture.SetPixel(gridX, gridY, Color.clear);
+        dirtGrid[gridX, gridY] = false;
 
         maskTexture.Apply();
     }
