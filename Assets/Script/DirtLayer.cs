@@ -31,11 +31,12 @@ public class DirtLayer : MonoBehaviour
         }
 
         CreateMask();
-        SpawnHiddenItem(itemData, new Vector2Int(0, 0));
+        SpawnHiddenItem(itemData, new Vector2Int(5, 10));
     }
 
     private void SpawnHiddenItem(HiddenItemData itemData, Vector2Int gridPosition)
     {
+
         Vector2 position = GridToWorld(gridPosition);
 
         GameObject obj = Instantiate(
@@ -49,14 +50,37 @@ public class DirtLayer : MonoBehaviour
         item.Setup(itemData);
     }
 
-    private Vector2Int GridToWorld(Vector2Int grid)
+    private Vector3 GridToWorld(Vector2Int grid)
     {
-        float cellSize = 1f;
+        SpriteRenderer sr = GetComponent<SpriteRenderer>();
 
-        return new Vector2Int(
-            Mathf.RoundToInt(grid.x * cellSize),
-            Mathf.RoundToInt(grid.y * cellSize)
+        Bounds bounds = sr.sprite.bounds;
+
+        float normalizedX =
+            (grid.x + 0.5f) / dirtGrid.GetLength(0);
+
+        float normalizedY =
+            (grid.y + 0.5f) / dirtGrid.GetLength(1);
+
+        float localX = Mathf.Lerp(
+            bounds.min.x,
+            bounds.max.x,
+            normalizedX
         );
+
+        float localY = Mathf.Lerp(
+            bounds.min.y,
+            bounds.max.y,
+            normalizedY
+        );
+
+        Vector3 localPosition = new Vector3(
+            localX,
+            localY,
+            0f
+        );
+
+        return transform.TransformPoint(localPosition);
     }
 
     private void CreateMask()

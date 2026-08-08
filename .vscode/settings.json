@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Dirt-Digging.slnx"
+    "dotnet.defaultSolution": "Dirt Digging.slnx"
 }

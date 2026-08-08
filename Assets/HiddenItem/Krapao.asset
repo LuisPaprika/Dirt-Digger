@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c55660ccea4fd6438eff56f45095789, type: 3}
-  m_Name: Gem
+  m_Name: Krapao
   m_EditorClassIdentifier: Assembly-CSharp::HiddenItemData
-  sprite: {fileID: 21300000, guid: c26f39ca5e092eb41832a6a09dc0bc27, type: 3}
+  sprite: {fileID: 21300000, guid: 4ce667571717fcd4ebf489e8b4c78d4e, type: 3}
   width: 5
-  height: 7
-  shape: 0101010101010101010101010101010101010101010101010100010101000000010000
+  height: 6
+  shape: 010101010101010101010101010101010101010101010101010001010100
