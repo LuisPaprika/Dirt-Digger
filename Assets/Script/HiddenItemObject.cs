@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class HiddenItemObject : MonoBehaviour
 {
+    private const float MinHiddenItemSize = 2.25f;
+    private const float MaxHiddenItemSize = 5f;
+
     public HiddenItemData data;
     private bool isUncovered = false;
 
@@ -14,7 +17,24 @@ public class HiddenItemObject : MonoBehaviour
     {
         data = itemData;
 
-        GetComponent<SpriteRenderer>().sprite = data.sprite;
+        SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>();
+        spriteRenderer.sprite = data.sprite;
+
+        Bounds spriteBounds = spriteRenderer.sprite.bounds;
+        float maxDimension = Mathf.Max(spriteBounds.size.x, spriteBounds.size.y);
+
+        float scale = 1f;
+
+        if (maxDimension < MinHiddenItemSize)
+        {
+            scale = MinHiddenItemSize / maxDimension;
+        }
+        else if (maxDimension > MaxHiddenItemSize)
+        {
+            scale = MaxHiddenItemSize / maxDimension;
+        }
+
+        transform.localScale = new Vector3(scale, scale, 1f);
     }
 
     private void OnDrawGizmos()
@@ -91,6 +111,9 @@ public class HiddenItemObject : MonoBehaviour
         if (isUncovered)
             return true;
 
+        int activeCellCount = 0;
+        int uncoveredCellCount = 0;
+
         for (int itemY = 0; itemY < data.height; itemY++)
         {
             for (int itemX = 0; itemX < data.width; itemX++)
@@ -98,12 +121,22 @@ public class HiddenItemObject : MonoBehaviour
                 if (!data.GetCell(itemX, itemY))
                     continue;
 
-                if (IsThisCellCovered(new Vector2Int(itemX, itemY)))
+                activeCellCount++;
+
+                if (!IsThisCellCovered(new Vector2Int(itemX, itemY)))
                 {
-                    return false;
+                    uncoveredCellCount++;
                 }
             }
         }
+
+        if (activeCellCount == 0)
+            return false;
+
+        float uncoveredRatio = (float)uncoveredCellCount / activeCellCount;
+
+        if (uncoveredRatio < 0.9f)
+            return false;
 
         isUncovered = true;
 

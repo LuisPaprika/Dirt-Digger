@@ -48,8 +48,12 @@ public class HiddenItemDataEditor : Editor
         Texture2D texture = item.sprite.texture;
         Rect spriteRect = item.sprite.rect;
 
-        const float maxPreviewSize = 256f;
-        float scale = Mathf.Min(1f, maxPreviewSize / Mathf.Max(spriteRect.width, spriteRect.height));
+        const float maxPreviewSize = 400f;
+
+        float spriteMaxDimension = Mathf.Max(spriteRect.width, spriteRect.height);
+        float scale = 1f;
+        scale = maxPreviewSize / spriteMaxDimension;
+
         float previewWidth = Mathf.Max(1f, spriteRect.width * scale);
         float previewHeight = Mathf.Max(1f, spriteRect.height * scale);
 

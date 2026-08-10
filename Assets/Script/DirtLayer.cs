@@ -41,7 +41,7 @@ public class DirtLayer : MonoBehaviour
         }
 
         CreateMask();
-        SpawnHiddenItem(itemData, new Vector2Int(5, 5));
+        SpawnHiddenItem(itemData, new Vector2Int(Random.Range(5, 10), 5));
     }
 
     private void SpawnHiddenItem(HiddenItemData itemData, Vector2Int dirtGridPosition)
@@ -152,7 +152,7 @@ public class DirtLayer : MonoBehaviour
 
         return new Vector2Int(x, y);
     }
-    
+
 
     private void HandleClick()
     {
