@@ -7,7 +7,7 @@ public class DirtLayer : MonoBehaviour
     [SerializeField] private HiddenItemData itemData;
     public InputSystem_Actions inputActions { get; private set; }
     public static DirtLayer Instance { get; private set; }
-    private bool[,] dirtGrid = new bool[15, 10];
+    private bool[,] dirtGrid = new bool[20, 15];
     private SpriteRenderer spriteRenderer;
     private Texture2D maskTexture;
 
