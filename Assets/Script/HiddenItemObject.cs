@@ -31,7 +31,7 @@ public class HiddenItemObject : MonoBehaviour
         new Vector2(0.5f, 0.5f)     // Center
     };
 
-        Gizmos.color = Color.white;
+        Gizmos.color = Color.yellow;
 
         for (int y = 0; y < data.height; y++)
         {
@@ -51,7 +51,7 @@ public class HiddenItemObject : MonoBehaviour
 
                     Gizmos.DrawSphere(
                         worldPosition,
-                        0.02f
+                        0.05f
                     );
                 }
             }
@@ -62,28 +62,28 @@ public class HiddenItemObject : MonoBehaviour
     {
         Vector2[] samplePoints =
         {
-        new Vector2(0f, 0f),   // bottom-left
-        new Vector2(1f, 0f),   // bottom-right
-        new Vector2(0f, 1f),   // top-left
-        new Vector2(1f, 1f),   // top-right
-        new Vector2(0.5f, 0.5f) // center
-    };
+            new Vector2(0f, 0f),   // bottom-left
+            new Vector2(1f, 0f),   // bottom-right
+            new Vector2(0f, 1f),   // top-left
+            new Vector2(1f, 1f),   // top-right
+            new Vector2(0.5f, 0.5f) // center
+        };
+
+        int uncoveredSampleCount = 0;
 
         foreach (Vector2 sample in samplePoints)
         {
             Vector3 worldPosition =
                 ItemGridToWorld(itemGrid, sample);
 
-            Debug.Log("Item grid: " + itemGrid + " Checking world position: " + worldPosition);
             Vector2Int dirtGrid = DirtLayer.Instance.WorldToDirtGrid(worldPosition);
-            if (DirtLayer.Instance.IsDirt(dirtGrid))
+            if (!DirtLayer.Instance.IsDirt(dirtGrid))
             {
-                Debug.Log("Item cell: " + itemGrid.x + ", " + itemGrid.y + " is covered by dirt at: " + dirtGrid.x + ", " + dirtGrid.y);
-                return true;
+                uncoveredSampleCount++;
             }
         }
 
-        return false;
+        return uncoveredSampleCount < 3;
     }
 
     public bool CheckUncovered()

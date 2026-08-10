@@ -46,30 +46,40 @@ public class HiddenItemDataEditor : Editor
 
 
         Texture2D texture = item.sprite.texture;
-        Rect spriteRect = item.sprite.textureRect;
+        Rect spriteRect = item.sprite.rect;
 
+        const float maxPreviewSize = 256f;
+        float scale = Mathf.Min(1f, maxPreviewSize / Mathf.Max(spriteRect.width, spriteRect.height));
+        float previewWidth = Mathf.Max(1f, spriteRect.width * scale);
+        float previewHeight = Mathf.Max(1f, spriteRect.height * scale);
 
-        // Keep sprite aspect ratio
-        float aspect = spriteRect.width / spriteRect.height;
+        EditorGUILayout.BeginHorizontal();
+        GUILayout.FlexibleSpace();
 
-        Rect previewRect = GUILayoutUtility.GetAspectRect(aspect);
+        Rect previewRect = GUILayoutUtility.GetRect(
+            previewWidth,
+            previewHeight,
+            GUILayout.ExpandWidth(false),
+            GUILayout.ExpandHeight(false)
+        );
+        previewRect.width = previewWidth;
+        previewRect.height = previewHeight;
 
-
-        // Convert sprite rectangle to UV coordinates
         Rect uv = new Rect(
-            spriteRect.x / texture.width,
-            1f - (spriteRect.y + spriteRect.height) / texture.height,
+            spriteRect.xMin / texture.width,
+            1f - spriteRect.yMax / texture.height,
             spriteRect.width / texture.width,
             spriteRect.height / texture.height
         );
 
-
-        // Draw sprite background
         GUI.DrawTextureWithTexCoords(
             previewRect,
             texture,
             uv
         );
+
+        GUILayout.FlexibleSpace();
+        EditorGUILayout.EndHorizontal();
 
 
         float cellWidth = previewRect.width / item.width;
@@ -86,7 +96,7 @@ public class HiddenItemDataEditor : Editor
 
                 Rect cellRect = new Rect(
                     previewRect.x + x * cellWidth,
-                    previewRect.y + 
+                    previewRect.y +
                     (item.height - 1 - y) * cellHeight,
                     cellWidth,
                     cellHeight
