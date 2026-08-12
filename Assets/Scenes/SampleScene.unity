@@ -364,6 +364,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DirtLayer
   hiddenItemPrefab: {fileID: 7589506883150331202, guid: dbed915091411c04abdc30f39a9c8633, type: 3}
   itemData: {fileID: 11400000, guid: b58100fd38463d842bb1e1a60c36ea42, type: 2}
+  crackStage1: {fileID: 21300000, guid: 14f7a75843ff65146b3b2b43a9b2bcfc, type: 3}
+  crackStage2: {fileID: 21300000, guid: 2a177726cd63a5642ace43e497d76b9f, type: 3}
+  crackStage3: {fileID: 21300000, guid: 1849e8b97f5097d4a91c22f3019d0490, type: 3}
 --- !u!61 &666587175
 BoxCollider2D:
   m_ObjectHideFlags: 0
