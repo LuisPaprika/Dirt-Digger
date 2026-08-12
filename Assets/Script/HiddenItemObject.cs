@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class HiddenItemObject : MonoBehaviour
 {
+    private DirtLayer parentDirtLayer;
     private const float MinHiddenItemSize = 2.25f;
     private const float MaxHiddenItemSize = 5f;
 
@@ -13,9 +14,10 @@ public class HiddenItemObject : MonoBehaviour
         CheckUncovered();
     }
 
-    public void Setup(HiddenItemData itemData)
+    public void Setup(HiddenItemData itemData, DirtLayer dirtLayer)
     {
         data = itemData;
+        parentDirtLayer = dirtLayer;
 
         SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>();
         spriteRenderer.sprite = data.sprite;
@@ -61,12 +63,12 @@ public class HiddenItemObject : MonoBehaviour
                 if (!data.GetCell(x, y))
                     continue;
 
-                Vector2Int itemGrid =
-                    new Vector2Int(x, y);
+                (int, int) itemGrid =
+                    (x, y);
 
                 foreach (Vector2 sample in samplePoints)
                 {
-                    Vector3 worldPosition =
+                    Vector2 worldPosition =
                         ItemGridToWorld(itemGrid, sample);
 
                     Gizmos.DrawSphere(
@@ -78,7 +80,7 @@ public class HiddenItemObject : MonoBehaviour
         }
     }
 
-    private bool IsThisCellCovered(Vector2Int itemGrid)
+    private bool IsThisCellCovered((int, int) itemGrid)
     {
         Vector2[] samplePoints =
         {
@@ -93,11 +95,11 @@ public class HiddenItemObject : MonoBehaviour
 
         foreach (Vector2 sample in samplePoints)
         {
-            Vector3 worldPosition =
+            Vector2 worldPosition =
                 ItemGridToWorld(itemGrid, sample);
 
-            Vector2Int dirtGrid = DirtLayer.Instance.WorldToDirtGrid(worldPosition);
-            if (!DirtLayer.Instance.IsDirt(dirtGrid))
+            (int, int) dirtGrid = UnitConverter.Instance.WorldToDirtGrid(worldPosition, parentDirtLayer.GetDirtGridSize(), parentDirtLayer);
+            if (!parentDirtLayer.IsDirt(dirtGrid))
             {
                 uncoveredSampleCount++;
             }
@@ -106,7 +108,7 @@ public class HiddenItemObject : MonoBehaviour
         return uncoveredSampleCount < 3;
     }
 
-    public bool CheckUncovered()
+    private bool CheckUncovered()
     {
         if (isUncovered)
             return true;
@@ -123,7 +125,7 @@ public class HiddenItemObject : MonoBehaviour
 
                 activeCellCount++;
 
-                if (!IsThisCellCovered(new Vector2Int(itemX, itemY)))
+                if (!IsThisCellCovered((itemX, itemY)))
                 {
                     uncoveredCellCount++;
                 }
@@ -145,8 +147,8 @@ public class HiddenItemObject : MonoBehaviour
         return true;
     }
 
-    private Vector3 ItemGridToWorld(
-    Vector2Int itemGrid,
+    private Vector2 ItemGridToWorld(
+    (int, int) itemGrid,
     Vector2 positionInCell)
     {
         SpriteRenderer sr = GetComponent<SpriteRenderer>();
@@ -162,11 +164,11 @@ public class HiddenItemObject : MonoBehaviour
 
         float localX =
             bounds.min.x +
-            (itemGrid.x + positionInCell.x) * cellWidth;
+            (itemGrid.Item1 + positionInCell.x) * cellWidth;
 
         float localY =
             bounds.min.y +
-            (itemGrid.y + positionInCell.y) * cellHeight;
+            (itemGrid.Item2 + positionInCell.y) * cellHeight;
 
 
         return transform.TransformPoint(

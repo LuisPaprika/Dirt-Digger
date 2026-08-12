@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -22,14 +23,7 @@ public class DirtLayer : MonoBehaviour
 
     void Awake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(this);
-        }
-        else
-        {
-            Instance = this;
-        }
+        Instance = this;
 
         inputActions = new InputSystem_Actions();
         inputActions.Enable();
@@ -52,7 +46,12 @@ public class DirtLayer : MonoBehaviour
         CreateMask();
         CreateCrackTexture();
         CreateCrackStages();
-        SpawnHiddenItem(itemData, new Vector2Int(Random.Range(5, 10), 5));
+        SpawnHiddenItem(itemData, (Random.Range(5, 10), 5));
+    }
+
+    private void Setup((int, int) gridSize, List<HiddenItemData> possibleItems)
+    {
+
     }
 
     private Texture2D ResizeTexture(
@@ -161,10 +160,9 @@ public class DirtLayer : MonoBehaviour
         );
     }
 
-    private void SpawnHiddenItem(HiddenItemData itemData, Vector2Int dirtGridPosition)
+    private void SpawnHiddenItem(HiddenItemData itemData, (int, int) dirtGridPosition)
     {
-
-        Vector2 worldPosition = DirtGridToWorld(dirtGridPosition);
+        Vector2 worldPosition = UnitConverter.Instance.DirtGridToWorld(dirtGridPosition, (dirtGrid.GetLength(0), dirtGrid.GetLength(1)), this);
 
         GameObject obj = Instantiate(
             hiddenItemPrefab,
@@ -174,28 +172,28 @@ public class DirtLayer : MonoBehaviour
 
         HiddenItemObject item = obj.GetComponent<HiddenItemObject>();
 
-        item.Setup(itemData);
+        item.Setup(itemData, this);
     }
 
-    public bool IsDirt(Vector2Int grid)
+    public bool IsDirt((int, int) grid)
     {
-        if (grid.x < 0 || grid.x >= dirtGrid.GetLength(0) ||
-            grid.y < 0 || grid.y >= dirtGrid.GetLength(1))
+        if (grid.Item1 < 0 || grid.Item1 >= dirtGrid.GetLength(0) ||
+            grid.Item2 < 0 || grid.Item2 >= dirtGrid.GetLength(1))
         {
             return false;
         }
 
-        return dirtGrid[grid.x, grid.y] > 0;
+        return dirtGrid[grid.Item1, grid.Item2] > 0;
     }
 
-    private void ShowCrack(Vector2Int grid, int stage)
+    private void ShowCrack((int, int) grid, int stage)
     {
         // Get the size of ONE dirt grid cell in pixels
         Vector2Int cellSize = GetCellPixelSize();
 
         // Find where this grid cell starts inside crackTexture
-        int startX = grid.x * cellSize.x;
-        int startY = grid.y * cellSize.y;
+        int startX = grid.Item1 * cellSize.x;
+        int startY = grid.Item2 * cellSize.y;
 
         // Get the already-resized crack image
         Texture2D crack = resizedCrackStages[stage];
@@ -248,31 +246,31 @@ public class DirtLayer : MonoBehaviour
             return;
         }
 
-        Vector2Int clickedGrid = WorldToDirtGrid(mouseWorldPosition);
-        int gridX = clickedGrid.x;
-        int gridY = clickedGrid.y;
-        DamageDirt(new Vector2Int(gridX, gridY));
+        (int, int) clickedGrid = UnitConverter.Instance.WorldToDirtGrid(mouseWorldPosition, (dirtGrid.GetLength(0), dirtGrid.GetLength(1)), this);
+        int gridX = clickedGrid.Item1;
+        int gridY = clickedGrid.Item2;
+        DamageDirt((gridX, gridY));
     }
 
-    private void DamageDirt(Vector2Int grid)
+    private void DamageDirt((int, int) grid)
     {
-        if (dirtGrid[grid.x, grid.y] == 0)
+        if (dirtGrid[grid.Item1, grid.Item2] == 0)
             return;
 
-        dirtGrid[grid.x, grid.y]--;
-        if (dirtGrid[grid.x, grid.y] <= 0)
+        dirtGrid[grid.Item1, grid.Item2]--;
+        if (dirtGrid[grid.Item1, grid.Item2] <= 0)
         {
-            dirtGrid[grid.x, grid.y] = 0;
-            maskTexture.SetPixel(grid.x, grid.y, Color.clear);
+            dirtGrid[grid.Item1, grid.Item2] = 0;
+            maskTexture.SetPixel(grid.Item1, grid.Item2, Color.clear);
             maskTexture.Apply();
 
             ClearCrack(grid);
             return;
         }
 
-        crackGrid[grid.x, grid.y]++;
+        crackGrid[grid.Item1, grid.Item2]++;
 
-        int stage = crackGrid[grid.x, grid.y];
+        int stage = crackGrid[grid.Item1, grid.Item2];
 
         if (stage <= 3)
         {
@@ -280,12 +278,12 @@ public class DirtLayer : MonoBehaviour
         }
     }
 
-    private void ClearCrack(Vector2Int grid)
+    private void ClearCrack((int, int) grid)
     {
         Vector2Int cellSize = GetCellPixelSize();
 
-        int startX = grid.x * cellSize.x;
-        int startY = grid.y * cellSize.y;
+        int startX = grid.Item1 * cellSize.x;
+        int startY = grid.Item2 * cellSize.y;
 
         for (int x = 0; x < cellSize.x; x++)
         {
@@ -302,66 +300,8 @@ public class DirtLayer : MonoBehaviour
         crackTexture.Apply();
     }
 
-    private Vector3 DirtGridToWorld(Vector2Int grid)
+    public (int, int) GetDirtGridSize()
     {
-        SpriteRenderer sr = GetComponent<SpriteRenderer>();
-
-        Bounds bounds = sr.sprite.bounds;
-
-        float normalizedX =
-            (grid.x + 0.5f) / dirtGrid.GetLength(0);
-
-        float normalizedY =
-            (grid.y + 0.5f) / dirtGrid.GetLength(1);
-
-        float localX = Mathf.Lerp(
-            bounds.min.x,
-            bounds.max.x,
-            normalizedX
-        );
-
-        float localY = Mathf.Lerp(
-            bounds.min.y,
-            bounds.max.y,
-            normalizedY
-        );
-
-        Vector3 localPosition = new Vector3(
-            localX,
-            localY,
-            0f
-        );
-
-        return transform.TransformPoint(localPosition);
-    }
-
-    public Vector2Int WorldToDirtGrid(Vector2 worldPosition)
-    {
-        Vector2 localPosition = transform.InverseTransformPoint(worldPosition);
-        Bounds bounds = gameObject.GetComponent<SpriteRenderer>().sprite.bounds;
-        float normalizedX =
-            Mathf.InverseLerp(
-                bounds.min.x,
-                bounds.max.x,
-                localPosition.x
-            );
-
-        float normalizedY =
-            Mathf.InverseLerp(
-                bounds.min.y,
-                bounds.max.y,
-                localPosition.y
-            );
-
-
-        int x = Mathf.FloorToInt(
-            normalizedX * dirtGrid.GetLength(0)
-        );
-
-        int y = Mathf.FloorToInt(
-            normalizedY * dirtGrid.GetLength(1)
-        );
-
-        return new Vector2Int(x, y);
+        return (dirtGrid.GetLength(0), dirtGrid.GetLength(1));
     }
 }
