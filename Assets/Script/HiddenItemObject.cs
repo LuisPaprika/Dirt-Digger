@@ -4,10 +4,11 @@ public class HiddenItemObject : MonoBehaviour
 {
     private DirtLayer parentDirtLayer;
     private const float MinHiddenItemSize = 2.25f;
-    private const float MaxHiddenItemSize = 5f;
+    private const float MaxHiddenItemSize = 3f;
 
     public HiddenItemData data;
     private bool isUncovered = false;
+    private SpriteRenderer spriteRenderer;
 
     void Update()
     {
@@ -19,7 +20,7 @@ public class HiddenItemObject : MonoBehaviour
         data = itemData;
         parentDirtLayer = dirtLayer;
 
-        SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
         spriteRenderer.sprite = data.sprite;
 
         Bounds spriteBounds = spriteRenderer.sprite.bounds;
@@ -39,46 +40,51 @@ public class HiddenItemObject : MonoBehaviour
         transform.localScale = new Vector3(scale, scale, 1f);
     }
 
-    private void OnDrawGizmos()
+    public void SetSortingOrder(DirtLayer dirtLayer)
     {
-        if (data == null)
-            return;
-
-        Vector2[] samplePoints =
-        {
-        new Vector2(0.01f, 0.01f), // Bottom-left
-        new Vector2(0.99f, 0.01f), // Bottom-right
-        new Vector2(0.01f, 0.99f), // Top-left
-        new Vector2(0.99f, 0.99f), // Top-right
-        new Vector2(0.5f, 0.5f)     // Center
-    };
-
-        Gizmos.color = Color.yellow;
-
-        for (int y = 0; y < data.height; y++)
-        {
-            for (int x = 0; x < data.width; x++)
-            {
-                // Don't draw points for empty cells
-                if (!data.GetCell(x, y))
-                    continue;
-
-                (int, int) itemGrid =
-                    (x, y);
-
-                foreach (Vector2 sample in samplePoints)
-                {
-                    Vector2 worldPosition =
-                        ItemGridToWorld(itemGrid, sample);
-
-                    Gizmos.DrawSphere(
-                        worldPosition,
-                        0.05f
-                    );
-                }
-            }
-        }
+        spriteRenderer.sortingOrder = dirtLayer.GetSortingOrder() - 1;
     }
+
+    // private void OnDrawGizmos()
+    // {
+    //     if (data == null)
+    //         return;
+
+    //     Vector2[] samplePoints =
+    //     {
+    //     new Vector2(0.01f, 0.01f), // Bottom-left
+    //     new Vector2(0.99f, 0.01f), // Bottom-right
+    //     new Vector2(0.01f, 0.99f), // Top-left
+    //     new Vector2(0.99f, 0.99f), // Top-right
+    //     new Vector2(0.5f, 0.5f)     // Center
+    // };
+
+    //     Gizmos.color = Color.yellow;
+
+    //     for (int y = 0; y < data.height; y++)
+    //     {
+    //         for (int x = 0; x < data.width; x++)
+    //         {
+    //             // Don't draw points for empty cells
+    //             if (!data.GetCell(x, y))
+    //                 continue;
+
+    //             (int, int) itemGrid =
+    //                 (x, y);
+
+    //             foreach (Vector2 sample in samplePoints)
+    //             {
+    //                 Vector2 worldPosition =
+    //                     ItemGridToWorld(itemGrid, sample);
+
+    //                 Gizmos.DrawSphere(
+    //                     worldPosition,
+    //                     0.05f
+    //                 );
+    //             }
+    //         }
+    //     }
+    // }
 
     private bool IsThisCellCovered((int, int) itemGrid)
     {
@@ -151,9 +157,7 @@ public class HiddenItemObject : MonoBehaviour
     (int, int) itemGrid,
     Vector2 positionInCell)
     {
-        SpriteRenderer sr = GetComponent<SpriteRenderer>();
-
-        Bounds bounds = sr.sprite.bounds;
+        Bounds bounds = spriteRenderer.sprite.bounds;
 
         float cellWidth =
             bounds.size.x / data.width;
