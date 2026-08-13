@@ -299,6 +299,7 @@ public class DirtLayer : MonoBehaviour
             ClearCrack(grid);
             if (IsDiggedEnough())
             {
+                Debug.Log("Dirt layer cleared!");
                 DirtLayerSpawner.Instance.OnDirtLayerCleared();
             }
             return;
@@ -379,6 +380,18 @@ public class DirtLayer : MonoBehaviour
     public void SetSortingOrder(int order)
     {
         spriteRenderer.sortingOrder = order;
+    }
+
+    public void ClickAllDirt()
+    {
+        for (int i = 0; i < dirtGrid.GetLength(0); i++)
+        {
+            for (int j = 0; j < dirtGrid.GetLength(1); j++)
+            {
+                DamageDirt((i, j));
+            }
+        }
+
     }
 
 }

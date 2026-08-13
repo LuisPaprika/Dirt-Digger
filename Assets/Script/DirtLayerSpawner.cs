@@ -101,6 +101,9 @@ public class DirtLayerSpawner : MonoBehaviour
         newUnderLayer.Setup((15, 10), GetRandomItems());
     }
 
-
+    public DirtLayer GetCurrentDirtLayer()
+    {
+        return currentDirtLayer.GetComponent<DirtLayer>();
+    }
 
 }
