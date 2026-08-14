@@ -185,5 +185,7 @@ public class HiddenItemObject : MonoBehaviour
         Debug.Log(
             data.name + " is completely uncovered!"
         );
+        WalletManager.Instance.AddToWallet(data.value);
+        Destroy(gameObject);
     }
 }

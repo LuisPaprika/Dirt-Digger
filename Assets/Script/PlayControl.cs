@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayControl : MonoBehaviour
 {
@@ -15,11 +16,33 @@ public class PlayControl : MonoBehaviour
         {
             Destroy(gameObject);
         }
-    }
 
-    void Start()
-    {
         inputActions = new InputSystem_Actions();
         inputActions.Enable();
+
+        inputActions.Player.Attack.performed += OnAttackPerformed;
+    }
+
+    private void OnAttackPerformed(InputAction.CallbackContext context)
+    {
+        Vector2 mouseWorldPosition =
+            Camera.main.ScreenToWorldPoint(
+            Mouse.current.position.ReadValue()
+        );
+
+        Collider2D[] hits =
+            Physics2D.OverlapPointAll(mouseWorldPosition);
+
+        foreach (Collider2D hit in hits)
+        {
+            if (hit.TryGetComponent(out DirtLayer dirtLayer))
+            {
+                if (dirtLayer.IsTopLayer())
+                {
+                    dirtLayer.OnGridClicked();
+                    break;
+                }
+            }
+        }
     }
 }

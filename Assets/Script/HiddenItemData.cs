@@ -5,6 +5,7 @@ using UnityEngine;
 public class HiddenItemData : ScriptableObject
 {
     public Sprite sprite;
+    public int value;
 
     [Min(1)]
     public int width = 5;

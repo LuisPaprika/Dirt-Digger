@@ -9,8 +9,9 @@ public class DirtLayer : MonoBehaviour
     public static DirtLayer Instance { get; private set; }
     private HiddenItemData[] hiddenItems;
     private bool isOnTopLayer = false;
-    private int[,] dirtGrid = new int[15, 10];
-    private int[,] crackGrid = new int[15, 10];
+    private int[,] dirtGrid;
+    private int[,] crackGrid;
+    private DirtLayerSO dirtLayerData;
     private SpriteRenderer spriteRenderer;
     private Texture2D maskTexture;
 
@@ -21,6 +22,8 @@ public class DirtLayer : MonoBehaviour
     private Texture2D crackTexture;
     private Texture2D[] resizedCrackStages;
 
+    private float depthPercentage; //How deep is this layer related to whole layer count
+
     void Awake()
     {
         Instance = this;
@@ -28,33 +31,29 @@ public class DirtLayer : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
     }
 
-    void Start()
+    public void Setup(DirtLayerSO dirtLayerData, float depthPercentage)
     {
-        PlayControl.Instance.inputActions.Player.Attack.performed += ctx => HandleClick();
-    }
-
-    public void Setup((int, int) gridSize, List<HiddenItemData> hiddenItems)
-    {
-        InitDirtGrid(gridSize);
+        this.dirtLayerData = dirtLayerData;
+        InitDirtGrid();
         CreateMask();
         CreateCrackTexture();
         CreateCrackStages();
 
-        this.hiddenItems = hiddenItems.ToArray();
-        SpawnHiddenItem();
+        this.depthPercentage = depthPercentage;
+        SpawnHiddenItems();
     }
 
 
-    private void InitDirtGrid((int, int) gridSize)
+    private void InitDirtGrid()
     {
-        dirtGrid = new int[gridSize.Item1, gridSize.Item2];
-        crackGrid = new int[gridSize.Item1, gridSize.Item2];
+        dirtGrid = new int[dirtLayerData.gridWidth, dirtLayerData.gridHeight];
+        crackGrid = new int[dirtLayerData.gridWidth, dirtLayerData.gridHeight];
 
         for (int i = 0; i < dirtGrid.GetLength(0); i++)
         {
             for (int j = 0; j < dirtGrid.GetLength(1); j++)
             {
-                dirtGrid[i, j] = 4;
+                dirtGrid[i, j] = dirtLayerData.gridHealth;
                 crackGrid[i, j] = 0;
             }
         }
@@ -166,11 +165,58 @@ public class DirtLayer : MonoBehaviour
         );
     }
 
-    private void SpawnHiddenItem()
+    private void SpawnHiddenItems()
+    {
+        DirtLevel level = GetLevelForLayer(depthPercentage);
+
+        for (int i = 0; i < level.maxItemCount; i++)
+        {
+            float roll = Random.Range(0f, 100f);
+
+            if (roll > level.itemSpawnPercentage)
+                continue;
+
+            if (level.possibleItems == null ||
+                level.possibleItems.Length == 0)
+                continue;
+
+            HiddenItemData item =
+                level.possibleItems[
+                    Random.Range(
+                        0,
+                        level.possibleItems.Length
+                    )
+                ];
+
+            SpawnHiddenItem(item);
+        }
+    }
+
+    private DirtLevel GetLevelForLayer(float depthPercentage)
+    {
+        float accumulatedPercentage = 0f;
+
+        foreach (DirtLevel level in dirtLayerData.levels)
+        {
+            accumulatedPercentage += level.layerPercentage;
+
+            if (depthPercentage < accumulatedPercentage)
+            {
+                return level;
+            }
+        }
+
+        // Fallback
+        return dirtLayerData.levels[
+            dirtLayerData.levels.Length - 1
+        ];
+    }
+
+    private void SpawnHiddenItem(HiddenItemData itemData)
     {
         int gridWidth = dirtGrid.GetLength(0);
         int gridHeight = dirtGrid.GetLength(1);
-        int margin = 4; // Margin from grid edges
+        int margin = 3; // Margin from grid edges
 
         // Calculate valid spawn area with margins
         int minX = margin;
@@ -178,28 +224,49 @@ public class DirtLayer : MonoBehaviour
         int minY = margin;
         int maxY = gridHeight - margin - 1;
 
-        // Spawn all items in hiddenItems array
-        foreach (HiddenItemData itemData in hiddenItems)
+        // Generate random grid position within margins
+        (int, int) spawnGrid = (
+            Random.Range(minX, maxX + 1),
+            Random.Range(minY, maxY + 1)
+        );
+
+        Vector2 worldPosition = UnitConverter.Instance.DirtGridToWorld(spawnGrid, (gridWidth, gridHeight), this);
+
+        Quaternion spawnRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+
+        GameObject obj = Instantiate(
+            hiddenItemPrefab,
+            worldPosition,
+            spawnRotation,
+            this.transform
+        );
+
+        HiddenItemObject item = obj.GetComponent<HiddenItemObject>();
+        item.Setup(itemData, this);
+        item.SetSortingOrder(this);
+
+    }
+
+    private int GetCrackStageFromHealth((int, int) grid)
+    {
+        if (dirtLayerData == null || dirtGrid[grid.Item1, grid.Item2] <= 0 || dirtLayerData.gridHealth <= 0)
         {
-            // Generate random grid position within margins
-            (int, int) spawnGrid = (
-                Random.Range(minX, maxX + 1),
-                Random.Range(minY, maxY + 1)
-            );
-
-            Vector2 worldPosition = UnitConverter.Instance.DirtGridToWorld(spawnGrid, (gridWidth, gridHeight), this);
-
-            GameObject obj = Instantiate(
-                hiddenItemPrefab,
-                worldPosition,
-                Quaternion.identity,
-                this.transform
-            );
-
-            HiddenItemObject item = obj.GetComponent<HiddenItemObject>();
-            item.Setup(itemData, this);
-            item.SetSortingOrder(this);
+            return 0;
         }
+
+        float healthRatio = (float)dirtGrid[grid.Item1, grid.Item2] / dirtLayerData.gridHealth;
+
+        if (healthRatio > 0.67f)
+        {
+            return 0;
+        }
+
+        if (healthRatio > 0.34f)
+        {
+            return 1;
+        }
+
+        return 2;
     }
 
     public bool IsDirt((int, int) grid)
@@ -262,7 +329,7 @@ public class DirtLayer : MonoBehaviour
         spriteRenderer.material.SetTexture("_MaskTex", maskTexture);
     }
 
-    private void HandleClick()
+    public void OnGridClicked()
     {
         if (!isOnTopLayer)
         {
@@ -270,13 +337,6 @@ public class DirtLayer : MonoBehaviour
         }
 
         Vector2 mouseWorldPosition = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-
-        Collider2D hit = Physics2D.OverlapPoint(mouseWorldPosition);
-
-        if (hit == null || hit.gameObject != gameObject)
-        {
-            return;
-        }
 
         (int, int) clickedGrid = UnitConverter.Instance.WorldToDirtGrid(mouseWorldPosition, (dirtGrid.GetLength(0), dirtGrid.GetLength(1)), this);
         int gridX = clickedGrid.Item1;
@@ -297,6 +357,7 @@ public class DirtLayer : MonoBehaviour
             maskTexture.Apply();
 
             ClearCrack(grid);
+            WalletManager.Instance.AddToWallet(dirtLayerData.valueForEachGrid);
             if (IsDiggedEnough())
             {
                 Debug.Log("Dirt layer cleared!");
@@ -305,14 +366,8 @@ public class DirtLayer : MonoBehaviour
             return;
         }
 
-        crackGrid[grid.Item1, grid.Item2]++;
-
-        int stage = crackGrid[grid.Item1, grid.Item2];
-
-        if (stage <= 3)
-        {
-            ShowCrack(grid, stage - 1);
-        }
+        crackGrid[grid.Item1, grid.Item2] = GetCrackStageFromHealth(grid);
+        ShowCrack(grid, crackGrid[grid.Item1, grid.Item2]);
     }
 
     private void ClearCrack((int, int) grid)
@@ -347,24 +402,20 @@ public class DirtLayer : MonoBehaviour
         isOnTopLayer = value;
     }
 
-    public bool IsDiggedEnough()
+    private bool IsDiggedEnough()
     {
-        int totalCells = dirtGrid.GetLength(0) * dirtGrid.GetLength(1);
-        int dugCells = 0;
-
         for (int i = 0; i < dirtGrid.GetLength(0); i++)
         {
             for (int j = 0; j < dirtGrid.GetLength(1); j++)
             {
-                if (dirtGrid[i, j] == 0)
+                if (dirtGrid[i, j] > 0)
                 {
-                    dugCells++;
+                    return false;
                 }
             }
         }
 
-        float dugPercentage = (float)dugCells / totalCells;
-        return dugPercentage >= 0.9f;
+        return true;
     }
 
     public void SetSpriteColor(Color color)
@@ -382,13 +433,27 @@ public class DirtLayer : MonoBehaviour
         spriteRenderer.sortingOrder = order;
     }
 
+    public bool IsTopLayer()
+    {
+        return isOnTopLayer;
+    }
+
     public void ClickAllDirt()
     {
         for (int i = 0; i < dirtGrid.GetLength(0); i++)
         {
             for (int j = 0; j < dirtGrid.GetLength(1); j++)
             {
-                DamageDirt((i, j));
+                if (IsDiggedEnough())
+                {
+                    return;
+                }
+
+                if (dirtGrid[i, j] > 0)
+                {
+                    DamageDirt((i, j));
+                }
+
             }
         }
 

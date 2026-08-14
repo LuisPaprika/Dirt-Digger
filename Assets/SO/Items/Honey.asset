@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c55660ccea4fd6438eff56f45095789, type: 3}
+  m_Name: Honey
+  m_EditorClassIdentifier: Assembly-CSharp::HiddenItemData
+  sprite: {fileID: 21300000, guid: 13ca5d42bacef2f4689a2f5955af70c7, type: 3}
+  value: 50
+  width: 5
+  height: 5
+  shape: 00010101000001010100000101010000010101000001010100

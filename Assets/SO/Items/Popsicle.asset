@@ -10,9 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c55660ccea4fd6438eff56f45095789, type: 3}
-  m_Name: Krapao
+  m_Name: Popsicle
   m_EditorClassIdentifier: Assembly-CSharp::HiddenItemData
-  sprite: {fileID: 21300000, guid: 4ce667571717fcd4ebf489e8b4c78d4e, type: 3}
+  sprite: {fileID: 21300000, guid: ade7a2cb5021295438fae30747bf8bbc, type: 3}
+  value: 50
   width: 4
-  height: 14
-  shape: 0000000000000000000101000101010001010101010101010101010101010101010101010101010100010100000000000000000000000000
+  height: 5
+  shape: 0001010000010100000101000001010000010100

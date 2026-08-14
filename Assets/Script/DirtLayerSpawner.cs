@@ -5,13 +5,14 @@ public class DirtLayerSpawner : MonoBehaviour
 {
     [SerializeField] private GameObject dirtLayerPrefab;
     [SerializeField] private Transform dirtLayerSpawnPoint;
-    [SerializeField] private HiddenItemData[] itemData;
-    [SerializeField] private int randomItemCount = 5;
-    [SerializeField] private Color underLayerTint = new Color(0.2f, 0.2f, 0.2f, 1f);
-    [SerializeField] private int topLayerSortingOrder = 10;
-    [SerializeField] private int underLayerSortingOrder = 5;
+    [SerializeField] private DirtLayerSO[] dirtLayersData;
+    private int currentDirtLayerIndex = 0;
+    private Color underLayerTint = new Color(0.2f, 0.2f, 0.2f, 1f);
+    private int topLayerSortingOrder = 10;
+    private int underLayerSortingOrder = 5;
     private GameObject currentDirtLayer;
     private GameObject underDirtLayer;
+    private int layerCount = 1;
     public static DirtLayerSpawner Instance { get; private set; }
 
     void Awake()
@@ -31,31 +32,6 @@ public class DirtLayerSpawner : MonoBehaviour
         SpawnDirtLayer();
     }
 
-    private List<HiddenItemData> GetRandomItems()
-    {
-        List<HiddenItemData> randomItems = new List<HiddenItemData>();
-
-        if (itemData.Length == 0)
-            return randomItems;
-
-        int count = Mathf.Min(randomItemCount, itemData.Length);
-        List<int> usedIndices = new List<int>();
-
-        for (int i = 0; i < count; i++)
-        {
-            int randomIndex;
-            do
-            {
-                randomIndex = Random.Range(0, itemData.Length);
-            } while (usedIndices.Contains(randomIndex));
-
-            usedIndices.Add(randomIndex);
-            randomItems.Add(itemData[randomIndex]);
-        }
-
-        return randomItems;
-    }
-
     public void SpawnDirtLayer()
     {
         // Spawn under dirtLayer first
@@ -66,7 +42,7 @@ public class DirtLayerSpawner : MonoBehaviour
         underLayer.SetSpriteColor(underLayerTint);
 
         // Call setup function on the under layer with random items
-        underLayer.Setup((15, 10), GetRandomItems());
+        underLayer.Setup(dirtLayersData[currentDirtLayerIndex], PercentOfLayerDigged());
 
         // Spawn top dirtLayer second
         currentDirtLayer = Instantiate(dirtLayerPrefab, dirtLayerSpawnPoint.position, Quaternion.identity);
@@ -75,11 +51,23 @@ public class DirtLayerSpawner : MonoBehaviour
         topLayer.SetSortingOrder(topLayerSortingOrder);
 
         // Call setup function on the top layer with random items
-        topLayer.Setup((15, 10), GetRandomItems());
+        topLayer.Setup(dirtLayersData[currentDirtLayerIndex], PercentOfLayerDigged());
     }
 
     public void OnDirtLayerCleared()
     {
+        layerCount++;
+
+        if (layerCount > dirtLayersData[currentDirtLayerIndex].layerCount)
+        {
+            currentDirtLayerIndex++;
+            layerCount = 1;
+        }
+
+        bool isLastLayer = layerCount == dirtLayersData[currentDirtLayerIndex].layerCount;
+
+        UIManager.Instance.UpdateLayerCount(layerCount);
+
         // Destroy the current top layer
         Destroy(currentDirtLayer);
 
@@ -98,12 +86,24 @@ public class DirtLayerSpawner : MonoBehaviour
         newUnderLayer.SetSpriteColor(underLayerTint);
 
         // Call setup function on the new under layer with random items
-        newUnderLayer.Setup((15, 10), GetRandomItems());
+        if (isLastLayer)
+        {
+            newUnderLayer.Setup(dirtLayersData[currentDirtLayerIndex + 1], PercentOfLayerDigged());
+        }
+        else
+        {
+            newUnderLayer.Setup(dirtLayersData[currentDirtLayerIndex], PercentOfLayerDigged()); // Or some default setup
+        }
     }
 
     public DirtLayer GetCurrentDirtLayer()
     {
         return currentDirtLayer.GetComponent<DirtLayer>();
+    }
+
+    private float PercentOfLayerDigged()
+    {
+        return layerCount / (float)dirtLayersData[currentDirtLayerIndex].layerCount * 100;
     }
 
 }
