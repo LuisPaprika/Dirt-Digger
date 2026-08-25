@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class Spoon : MonoBehaviour
 {
-    private float digInterval;
+    private float digInterval = 0.5f;
     private DirtLayer targettedDirtLayer;
     private (int, int) targettedGrid;
 
@@ -30,7 +30,7 @@ public class Spoon : MonoBehaviour
         }
 
         targettedDirtLayer.DamageDirt(targettedGrid);
-        Debug.Log("Digged " + targettedGrid);
+        // Debug.Log("Digged " + targettedGrid);
 
         StartCoroutine(DiggingDirt());
     }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LayerLevel1
   m_EditorClassIdentifier: Assembly-CSharp::DirtLayerSO
   dirtLayerSprite: {fileID: 21300000, guid: d9b30f776440d4c4d925a292a9848b51, type: 3}
-  gridHealth: 1
+  gridHealth: 2
   gridWidth: 50
   gridHeight: 25
   layerCount: 20

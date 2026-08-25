@@ -37,6 +37,11 @@ public class WalletManager : MonoBehaviour
         }
     }
 
+    public bool CanBuy(float price)
+    {
+        return walletBalance >= price;
+    }
+
     private void OnWalletBalanceChanged()
     {
         UIManager.Instance.UpdateWalletBalance(walletBalance);
