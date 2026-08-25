@@ -7,7 +7,7 @@ public class DirtLayerSpawner : MonoBehaviour
     [SerializeField] private Transform dirtLayerSpawnPoint;
     [SerializeField] private DirtLayerSO[] dirtLayersData;
     private int currentDirtLayerIndex = 0;
-    private Color underLayerTint = new Color(0.2f, 0.2f, 0.2f, 1f);
+    private Color underLayerTint = new Color(0.4f, 0.4f, 0.4f, 1f);
     private int topLayerSortingOrder = 10;
     private int underLayerSortingOrder = 5;
     private GameObject currentDirtLayer;

@@ -17,22 +17,9 @@ public class DirtLayerSO : ScriptableObject
 
     public int valueForEachGrid;
 
-    [Header("Level Configuration")]
-    public DirtLevel[] levels;
-}
-
-[System.Serializable]
-public class DirtLevel
-{
-    [Header("Level")]
-    public string levelName;
-
-    [Range(0f, 100f)]
-    public float layerPercentage;
-
-    [Header("Item Spawning")]
-    [Range(0f, 100f)]
+    [Range(0, 100)]
     public float itemSpawnPercentage;
+    public int guaranteedItemCount;
 
     public int maxItemCount;
 

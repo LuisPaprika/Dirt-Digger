@@ -6,8 +6,6 @@ public class DirtLayer : MonoBehaviour
 {
     [SerializeField] private GameObject hiddenItemPrefab;
     public InputSystem_Actions inputActions { get; private set; }
-    public static DirtLayer Instance { get; private set; }
-    private HiddenItemData[] hiddenItems;
     private bool isOnTopLayer = false;
     private int[,] dirtGrid;
     private int[,] crackGrid;
@@ -26,8 +24,6 @@ public class DirtLayer : MonoBehaviour
 
     void Awake()
     {
-        Instance = this;
-
         spriteRenderer = GetComponent<SpriteRenderer>();
     }
 
@@ -167,49 +163,44 @@ public class DirtLayer : MonoBehaviour
 
     private void SpawnHiddenItems()
     {
-        DirtLevel level = GetLevelForLayer(depthPercentage);
-
-        for (int i = 0; i < level.maxItemCount; i++)
+        for (int i = 0; i < dirtLayerData.guaranteedItemCount; i++)
         {
-            float roll = Random.Range(0f, 100f);
-
-            if (roll > level.itemSpawnPercentage)
-                continue;
-
-            if (level.possibleItems == null ||
-                level.possibleItems.Length == 0)
+            if (dirtLayerData.possibleItems == null ||
+                dirtLayerData.possibleItems.Length == 0)
                 continue;
 
             HiddenItemData item =
-                level.possibleItems[
+                dirtLayerData.possibleItems[
                     Random.Range(
                         0,
-                        level.possibleItems.Length
+                        dirtLayerData.possibleItems.Length
                     )
                 ];
 
             SpawnHiddenItem(item);
         }
-    }
 
-    private DirtLevel GetLevelForLayer(float depthPercentage)
-    {
-        float accumulatedPercentage = 0f;
-
-        foreach (DirtLevel level in dirtLayerData.levels)
+        for (int i = 0; i < dirtLayerData.maxItemCount - dirtLayerData.guaranteedItemCount; i++)
         {
-            accumulatedPercentage += level.layerPercentage;
+            float roll = Random.Range(0f, 100f);
 
-            if (depthPercentage < accumulatedPercentage)
-            {
-                return level;
-            }
+            if (roll > dirtLayerData.itemSpawnPercentage)
+                continue;
+
+            if (dirtLayerData.possibleItems == null ||
+                dirtLayerData.possibleItems.Length == 0)
+                continue;
+
+            HiddenItemData item =
+                dirtLayerData.possibleItems[
+                    Random.Range(
+                        0,
+                        dirtLayerData.possibleItems.Length
+                    )
+                ];
+
+            SpawnHiddenItem(item);
         }
-
-        // Fallback
-        return dirtLayerData.levels[
-            dirtLayerData.levels.Length - 1
-        ];
     }
 
     private void SpawnHiddenItem(HiddenItemData itemData)
@@ -344,7 +335,7 @@ public class DirtLayer : MonoBehaviour
         DamageDirt((gridX, gridY));
     }
 
-    private void DamageDirt((int, int) grid)
+    public void DamageDirt((int, int) grid)
     {
         if (dirtGrid[grid.Item1, grid.Item2] == 0)
             return;
@@ -436,6 +427,22 @@ public class DirtLayer : MonoBehaviour
     public bool IsTopLayer()
     {
         return isOnTopLayer;
+    }
+
+    public (int, int) GetRandomDirtGrid()
+    {
+        for (int i = 0; i < dirtGrid.GetLength(0); i++)
+        {
+            for (int j = 0; j < dirtGrid.GetLength(1); j++)
+            {
+                if (dirtGrid[i, j] > 0)
+                {
+                    return (i, j);
+                }
+            }
+        }
+
+        return (-1, -1);
     }
 
     public void ClickAllDirt()

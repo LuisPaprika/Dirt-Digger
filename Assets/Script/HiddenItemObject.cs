@@ -3,8 +3,7 @@ using UnityEngine;
 public class HiddenItemObject : MonoBehaviour
 {
     private DirtLayer parentDirtLayer;
-    private const float MinHiddenItemSize = 2.25f;
-    private const float MaxHiddenItemSize = 3f;
+    private const float HiddenItemSize = 1f;
 
     public HiddenItemData data;
     private bool isUncovered = false;
@@ -28,13 +27,13 @@ public class HiddenItemObject : MonoBehaviour
 
         float scale = 1f;
 
-        if (maxDimension < MinHiddenItemSize)
+        if (maxDimension < HiddenItemSize)
         {
-            scale = MinHiddenItemSize / maxDimension;
+            scale = HiddenItemSize / maxDimension;
         }
-        else if (maxDimension > MaxHiddenItemSize)
+        else if (maxDimension > HiddenItemSize)
         {
-            scale = MaxHiddenItemSize / maxDimension;
+            scale = HiddenItemSize / maxDimension;
         }
 
         transform.localScale = new Vector3(scale, scale, 1f);
