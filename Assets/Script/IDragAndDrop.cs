@@ -4,12 +4,14 @@ using UnityEngine.InputSystem;
 public abstract class IDragAndDrop : MonoBehaviour
 {
     public bool isDragging { get; private set; }
-    public event System.Action onDropCallback;
+    public event System.Action OnDragCallback;
+    public event System.Action OnDropCallback;
     private Vector2 dragOffset;
 
     public void Drag()
     {
         isDragging = true;
+        OnDragCallback?.Invoke();
 
         Vector2 mousePos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         dragOffset = (Vector2)transform.position - mousePos;
@@ -18,7 +20,7 @@ public abstract class IDragAndDrop : MonoBehaviour
     public void Drop()
     {
         isDragging = false;
-        onDropCallback?.Invoke();
+        OnDropCallback?.Invoke();
     }
 
     private void Update()

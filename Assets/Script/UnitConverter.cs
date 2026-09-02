@@ -1,3 +1,4 @@
+using System.Drawing;
 using UnityEngine;
 
 public class UnitConverter : MonoBehaviour
@@ -18,6 +19,11 @@ public class UnitConverter : MonoBehaviour
 
     public (int, int) WorldToDirtGrid(Vector2 worldPosition, DirtLayer dirtLayer)
     {
+        if (IsPointWithinBounds(worldPosition, dirtLayer.GetComponent<SpriteRenderer>().bounds) == false)
+        {
+            return (-1, -1);
+        }
+
         (int, int) gridSize = dirtLayer.GetDirtGridSize();
         Vector2 localPosition = dirtLayer.transform.InverseTransformPoint(worldPosition);
         Bounds bounds = dirtLayer.GetComponent<SpriteRenderer>().sprite.bounds;
@@ -47,10 +53,15 @@ public class UnitConverter : MonoBehaviour
         return (x, y);
     }
 
-    public Vector2 DirtGridToWorld((int, int) gridPosition, (int, int) gridDimensions, DirtLayer dirtLayer)
+    private bool IsPointWithinBounds(Vector2 point, Bounds bounds)
+    {
+        return bounds.Contains(point);
+    }
+
+    public Vector2 DirtGridToWorld((int, int) gridPosition, DirtLayer dirtLayer)
     {
         SpriteRenderer sr = dirtLayer.GetComponent<SpriteRenderer>();
-
+        (int, int) gridDimensions = dirtLayer.GetDirtGridSize();
         Bounds bounds = sr.sprite.bounds;
 
         float normalizedX =

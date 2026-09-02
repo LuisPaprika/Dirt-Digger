@@ -1,38 +1,65 @@
 using UnityEngine;
 using System.Collections.Generic;
-using System.Linq;
+using UnityEngine.InputSystem;
 
 public class DiggingZone : IDragAndDrop
 {
-    private List<(int, int)> occupiedGrids = new List<(int, int)>();
+    private Transform pickupPosition;
+    private bool isSnapped = false;
+    private List<Worker> workersInZone = new List<Worker>();
 
     void Start()
     {
-        occupiedGrids.Append((0, 0));
-        occupiedGrids.Append((0, 1));
-        occupiedGrids.Append((1, 0));
-        occupiedGrids.Append((1, 1));
-
-        onDropCallback += SnapGrid;
+        OnDropCallback += SnapGrid;
+        OnDragCallback += () => SetZoneOnDirtLayer(0);
     }
 
     private void SnapGrid()
     {
-        Vector2 currentPosition = transform.position;
         DirtLayer currentDirtLayer = DirtLayerSpawner.Instance.GetCurrentDirtLayer();
-        (int, int) closestGridPosition = UnitConverter.Instance.WorldToDirtGrid(currentPosition, currentDirtLayer);
+        (int, int) gridToSnapTo = UnitConverter.Instance.WorldToDirtGrid(transform.position, currentDirtLayer);
 
-        foreach ((int, int) occupiedGrid in occupiedGrids)
+        foreach (Transform child in transform)
         {
-            (int, int) snappedGridPosition = (closestGridPosition.Item1 + occupiedGrid.Item1, closestGridPosition.Item2 + occupiedGrid.Item2);
-            if (currentDirtLayer.IsGridOccupiedByZone(snappedGridPosition))
+            Vector2 shapePosition = child.position;
+            (int, int) dirtGridPosition = UnitConverter.Instance.WorldToDirtGrid(shapePosition, currentDirtLayer);
+            if (currentDirtLayer.IsGridOutOfBounds(dirtGridPosition) || currentDirtLayer.IsGridOccupiedByZone(dirtGridPosition))
             {
+                isSnapped = false;
                 return;
             }
         }
 
-        transform.position = UnitConverter.Instance.DirtGridToWorld(closestGridPosition, currentDirtLayer.GetDirtGridSize(), currentDirtLayer);
+        transform.position = UnitConverter.Instance.DirtGridToWorld(gridToSnapTo, currentDirtLayer);
+        SetZoneOnDirtLayer(1);
     }
+
+    private void SetZoneOnDirtLayer(int value)
+    {
+        if (value == 0 && !isSnapped)
+        {
+            return;
+        }
+
+        DirtLayer currentDirtLayer = DirtLayerSpawner.Instance.GetCurrentDirtLayer();
+        foreach (Transform child in transform)
+        {
+            Vector2 shapePosition = child.position;
+            (int, int) dirtGridPosition = UnitConverter.Instance.WorldToDirtGrid(shapePosition, currentDirtLayer);
+            currentDirtLayer.SetZoneGrid(dirtGridPosition, value);
+        }
+
+        if (value == 0)
+        {
+            isSnapped = false;
+        }
+        else
+        {
+            isSnapped = true;
+        }
+    }
+
+
 }
 
 

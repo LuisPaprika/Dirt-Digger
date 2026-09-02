@@ -48,16 +48,12 @@ public class DragAndDropSystem : MonoBehaviour
             Mouse.current.position.ReadValue()
         );
 
-        Collider2D[] hits = Physics2D.OverlapPointAll(mouseWorldPosition);
+        RaycastHit2D hit = Physics2D.Raycast(mouseWorldPosition, Vector2.zero);
 
-        foreach (Collider2D hit in hits)
+        if (hit.collider != null && hit.collider.TryGetComponent(out IDragAndDrop draggable))
         {
-            if (hit.TryGetComponent(out IDragAndDrop draggable))
-            {
-                selectedDraggable = draggable;
-
-                draggable.Drag();
-            }
+            selectedDraggable = draggable;
+            draggable.Drag();
         }
     }
 

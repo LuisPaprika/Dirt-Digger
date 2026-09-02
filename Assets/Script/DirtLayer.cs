@@ -40,6 +40,12 @@ public class DirtLayer : MonoBehaviour
         SpawnHiddenItems();
     }
 
+    public bool IsGridOutOfBounds((int, int) grid)
+    {
+        return grid.Item1 < 0 || grid.Item1 >= dirtGrid.GetLength(0) ||
+               grid.Item2 < 0 || grid.Item2 >= dirtGrid.GetLength(1);
+    }
+
 
     private void InitDirtGrid()
     {
@@ -234,7 +240,7 @@ public class DirtLayer : MonoBehaviour
             Random.Range(minY, maxY + 1)
         );
 
-        Vector2 worldPosition = UnitConverter.Instance.DirtGridToWorld(spawnGrid, (gridWidth, gridHeight), this);
+        Vector2 worldPosition = UnitConverter.Instance.DirtGridToWorld(spawnGrid, this);
 
         Quaternion spawnRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
 
@@ -348,6 +354,18 @@ public class DirtLayer : MonoBehaviour
     //     DamageDirt((gridX, gridY));
     // }
 
+    public void SetZoneGrid((int, int) grid, int value)
+    {
+        if (grid.Item1 < 0 || grid.Item1 >= zoneGrid.GetLength(0) ||
+            grid.Item2 < 0 || grid.Item2 >= zoneGrid.GetLength(1))
+        {
+            return;
+        }
+
+        zoneGrid[grid.Item1, grid.Item2] = value;
+    }
+
+
     public void DamageDirt((int, int) grid)
     {
         if (dirtGrid[grid.Item1, grid.Item2] == 0)
@@ -364,7 +382,6 @@ public class DirtLayer : MonoBehaviour
             WalletManager.Instance.AddToWallet(dirtLayerData.valueForEachGrid);
             if (IsDiggedEnough())
             {
-                Debug.Log("Dirt layer cleared!");
                 DirtLayerSpawner.Instance.OnDirtLayerCleared();
             }
             return;
@@ -489,5 +506,7 @@ public class DirtLayer : MonoBehaviour
 
         return zoneGrid[grid.Item1, grid.Item2] > 0;
     }
+
+
 
 }
