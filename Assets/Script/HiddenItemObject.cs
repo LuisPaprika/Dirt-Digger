@@ -103,7 +103,7 @@ public class HiddenItemObject : MonoBehaviour
             Vector2 worldPosition =
                 ItemGridToWorld(itemGrid, sample);
 
-            (int, int) dirtGrid = UnitConverter.Instance.WorldToDirtGrid(worldPosition, parentDirtLayer.GetDirtGridSize(), parentDirtLayer);
+            (int, int) dirtGrid = UnitConverter.Instance.WorldToDirtGrid(worldPosition, parentDirtLayer);
             if (!parentDirtLayer.IsDirt(dirtGrid))
             {
                 uncoveredSampleCount++;

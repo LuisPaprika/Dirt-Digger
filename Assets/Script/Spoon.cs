@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class Spoon : MonoBehaviour
 {
-    private float digInterval = 0.5f;
+    private float digInterval = 3f;
     private DirtLayer targettedDirtLayer;
     private (int, int) targettedGrid;
 

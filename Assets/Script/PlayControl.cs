@@ -20,7 +20,7 @@ public class PlayControl : MonoBehaviour
         inputActions = new InputSystem_Actions();
         inputActions.Enable();
 
-        inputActions.Player.Attack.performed += OnAttackPerformed;
+        //inputActions.Player.Attack.performed += OnAttackPerformed;
     }
 
     private void OnAttackPerformed(InputAction.CallbackContext context)
@@ -37,11 +37,11 @@ public class PlayControl : MonoBehaviour
         {
             if (hit.TryGetComponent(out DirtLayer dirtLayer))
             {
-                if (dirtLayer.IsTopLayer())
-                {
-                    dirtLayer.OnGridClicked();
-                    break;
-                }
+                if (dirtLayer != DirtLayerSpawner.Instance.GetCurrentDirtLayer())
+                    return;
+
+                (int, int) clickedGrid = UnitConverter.Instance.WorldToDirtGrid(mouseWorldPosition, dirtLayer);
+                dirtLayer.DamageDirt(clickedGrid);
             }
         }
     }

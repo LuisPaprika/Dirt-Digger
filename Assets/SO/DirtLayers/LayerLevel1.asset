@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DirtLayerSO
   dirtLayerSprite: {fileID: 21300000, guid: d9b30f776440d4c4d925a292a9848b51, type: 3}
   gridHealth: 2
-  gridWidth: 50
-  gridHeight: 25
+  gridWidth: 15
+  gridHeight: 10
   layerCount: 20
   valueForEachGrid: 1
   itemSpawnPercentage: 25

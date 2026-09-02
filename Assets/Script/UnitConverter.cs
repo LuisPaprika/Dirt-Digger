@@ -16,8 +16,9 @@ public class UnitConverter : MonoBehaviour
         }
     }
 
-    public (int, int) WorldToDirtGrid(Vector2 worldPosition, (int, int) gridSize, DirtLayer dirtLayer)
+    public (int, int) WorldToDirtGrid(Vector2 worldPosition, DirtLayer dirtLayer)
     {
+        (int, int) gridSize = dirtLayer.GetDirtGridSize();
         Vector2 localPosition = dirtLayer.transform.InverseTransformPoint(worldPosition);
         Bounds bounds = dirtLayer.GetComponent<SpriteRenderer>().sprite.bounds;
         float normalizedX =

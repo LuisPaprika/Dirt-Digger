@@ -9,6 +9,7 @@ public class DirtLayer : MonoBehaviour
     private bool isOnTopLayer = false;
     private int[,] dirtGrid;
     private int[,] crackGrid;
+    private int[,] zoneGrid;
     private DirtLayerSO dirtLayerData;
     private SpriteRenderer spriteRenderer;
     private Texture2D maskTexture;
@@ -44,6 +45,7 @@ public class DirtLayer : MonoBehaviour
     {
         dirtGrid = new int[dirtLayerData.gridWidth, dirtLayerData.gridHeight];
         crackGrid = new int[dirtLayerData.gridWidth, dirtLayerData.gridHeight];
+        zoneGrid = new int[dirtLayerData.gridWidth, dirtLayerData.gridHeight];
 
         for (int i = 0; i < dirtGrid.GetLength(0); i++)
         {
@@ -115,7 +117,18 @@ public class DirtLayer : MonoBehaviour
             );
     }
 
-    private Vector2Int GetCellPixelSize()
+
+    public (float, float) GetSingleDirtGridWorldSize()
+    {
+        Vector2Int cellSize = GetCellPixelSize();
+
+        float worldWidth = cellSize.x / 100f;
+        float worldHeight = cellSize.y / 100f;
+
+        return (worldWidth, worldHeight);
+    }
+
+    public Vector2Int GetCellPixelSize()
     {
         int cellWidth =
             crackTexture.width /
@@ -320,20 +333,20 @@ public class DirtLayer : MonoBehaviour
         spriteRenderer.material.SetTexture("_MaskTex", maskTexture);
     }
 
-    public void OnGridClicked()
-    {
-        if (!isOnTopLayer)
-        {
-            return;
-        }
+    // public void OnGridClicked()
+    // {
+    //     if (!isOnTopLayer)
+    //     {
+    //         return;
+    //     }
 
-        Vector2 mouseWorldPosition = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+    //     Vector2 mouseWorldPosition = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
 
-        (int, int) clickedGrid = UnitConverter.Instance.WorldToDirtGrid(mouseWorldPosition, (dirtGrid.GetLength(0), dirtGrid.GetLength(1)), this);
-        int gridX = clickedGrid.Item1;
-        int gridY = clickedGrid.Item2;
-        DamageDirt((gridX, gridY));
-    }
+    //     (int, int) clickedGrid = UnitConverter.Instance.WorldToDirtGrid(mouseWorldPosition, (dirtGrid.GetLength(0), dirtGrid.GetLength(1)), this);
+    //     int gridX = clickedGrid.Item1;
+    //     int gridY = clickedGrid.Item2;
+    //     DamageDirt((gridX, gridY));
+    // }
 
     public void DamageDirt((int, int) grid)
     {
@@ -464,6 +477,17 @@ public class DirtLayer : MonoBehaviour
             }
         }
 
+    }
+
+    public bool IsGridOccupiedByZone((int, int) grid)
+    {
+        if (grid.Item1 < 0 || grid.Item1 >= zoneGrid.GetLength(0) ||
+            grid.Item2 < 0 || grid.Item2 >= zoneGrid.GetLength(1))
+        {
+            return false;
+        }
+
+        return zoneGrid[grid.Item1, grid.Item2] > 0;
     }
 
 }
