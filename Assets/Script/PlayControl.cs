@@ -20,11 +20,14 @@ public class PlayControl : MonoBehaviour
         inputActions = new InputSystem_Actions();
         inputActions.Enable();
 
-        //inputActions.Player.Attack.performed += OnAttackPerformed;
+        inputActions.Player.Attack.performed += OnAttackPerformed;
     }
 
     private void OnAttackPerformed(InputAction.CallbackContext context)
     {
+        if (DragAndDropSystem.Instance.isDragging)
+            return;
+
         Vector2 mouseWorldPosition =
             Camera.main.ScreenToWorldPoint(
             Mouse.current.position.ReadValue()

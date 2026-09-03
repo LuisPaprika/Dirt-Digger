@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 public class DragAndDropSystem : MonoBehaviour
 {
     public static DragAndDropSystem Instance { get; private set; }
+    public bool isDragging { get; private set; }
     private InputSystem_Actions inputAction;
     private IDragAndDrop selectedDraggable;
     private bool allowDragAndDrop = true;
@@ -20,6 +21,11 @@ public class DragAndDropSystem : MonoBehaviour
         }
 
         inputAction = PlayControl.Instance.inputActions;
+    }
+
+    public void SetIsDragging(bool value)
+    {
+        isDragging = value;
     }
 
     private void OnEnable()

@@ -348,7 +348,7 @@ public class DirtLayer : MonoBehaviour
 
     //     Vector2 mouseWorldPosition = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
 
-    //     (int, int) clickedGrid = UnitConverter.Instance.WorldToDirtGrid(mouseWorldPosition, (dirtGrid.GetLength(0), dirtGrid.GetLength(1)), this);
+    //     (int, int) clickedGrid = UnitConverter.Instance.WorldToDirtGrid(mouseWorldPosition, this);
     //     int gridX = clickedGrid.Item1;
     //     int gridY = clickedGrid.Item2;
     //     DamageDirt((gridX, gridY));
