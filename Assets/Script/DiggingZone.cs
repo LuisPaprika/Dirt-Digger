@@ -63,8 +63,9 @@ public class DiggingZone : IDragAndDrop
 
         if (hoveringGrids.Count > transform.childCount)
         {
-            assignedDirtLayer.SetZoneOverlayGrid(hoveringGrids[0], 0);
-            hoveringGrids.RemoveAt(0);
+            ClearHoveringGrids();
+            // assignedDirtLayer.SetZoneOverlayGrid(hoveringGrids[0], 0);
+            // hoveringGrids.RemoveAt(0);
         }
         else if (hoveringGrids.Count < transform.childCount)
         {
