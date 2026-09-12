@@ -41,7 +41,7 @@ public abstract class IDragAndDrop : MonoBehaviour
         }
     }
 
-    private void UpdatePosition()
+    public void UpdatePosition()
     {
         Vector2 mousePos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         transform.position = mousePos + dragOffset;

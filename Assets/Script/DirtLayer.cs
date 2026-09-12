@@ -10,6 +10,7 @@ public class DirtLayer : MonoBehaviour
     private int[,] dirtGrid;
     private int[,] crackGrid;
     private int[,] zoneGrid;
+    private int[,] zoneOverlayGrid;
     private DirtLayerSO dirtLayerData;
     private SpriteRenderer spriteRenderer;
     private Texture2D maskTexture;
@@ -23,9 +24,16 @@ public class DirtLayer : MonoBehaviour
 
     private float depthPercentage; //How deep is this layer related to whole layer count
 
+    private Texture2D zoneOverlayTexture;
+
     void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
+    }
+
+    void Update()
+    {
+        UpdateZoneOverlayTexture();
     }
 
     public void Setup(DirtLayerSO dirtLayerData, float depthPercentage)
@@ -35,9 +43,21 @@ public class DirtLayer : MonoBehaviour
         CreateMask();
         CreateCrackTexture();
         CreateCrackStages();
+        CreateZoneOverlayTexture();
 
         this.depthPercentage = depthPercentage;
-        SpawnHiddenItems();
+        StartSpawnHiddenItems();
+    }
+
+    public bool IsZoneOverlayGridOccupied((int, int) grid)
+    {
+        if (grid.Item1 < 0 || grid.Item1 >= zoneOverlayGrid.GetLength(0) ||
+            grid.Item2 < 0 || grid.Item2 >= zoneOverlayGrid.GetLength(1))
+        {
+            return false;
+        }
+
+        return zoneOverlayGrid[grid.Item1, grid.Item2] > 0;
     }
 
     public bool IsGridOutOfBounds((int, int) grid)
@@ -46,12 +66,62 @@ public class DirtLayer : MonoBehaviour
                grid.Item2 < 0 || grid.Item2 >= dirtGrid.GetLength(1);
     }
 
+    private void CreateZoneOverlayTexture()
+    {
+        zoneOverlayTexture = new Texture2D(dirtGrid.GetLength(0), dirtGrid.GetLength(1), TextureFormat.RGBA32, false);
+
+        Color[] colors = new Color[dirtGrid.GetLength(0) * dirtGrid.GetLength(1)];
+
+        for (int i = 0; i < colors.Length; i++)
+        {
+            colors[i] = Color.clear; // Set the color to yellow for the zone overlay
+        }
+
+        zoneOverlayTexture.filterMode = FilterMode.Point;
+        zoneOverlayTexture.wrapMode = TextureWrapMode.Clamp;
+        zoneOverlayTexture.SetPixels(colors);
+        zoneOverlayTexture.Apply();
+
+        spriteRenderer.material.SetTexture("_ZoneTex", zoneOverlayTexture);
+    }
+
+    public void SetZoneOverlayGrid((int, int) grid, int value)
+    {
+        if (grid.Item1 < 0 || grid.Item1 >= zoneOverlayTexture.width ||
+            grid.Item2 < 0 || grid.Item2 >= zoneOverlayTexture.height)
+        {
+            return;
+        }
+
+        zoneOverlayGrid[grid.Item1, grid.Item2] = value;
+    }
+
+    private void UpdateZoneOverlayTexture()
+    {
+        for (int i = 0; i < zoneOverlayGrid.GetLength(0); i++)
+        {
+            for (int j = 0; j < zoneOverlayGrid.GetLength(1); j++)
+            {
+                if (zoneOverlayGrid[i, j] == 1)
+                {
+                    zoneOverlayTexture.SetPixel(i, j, Color.green);
+                }
+                else if (zoneOverlayGrid[i, j] == 0)
+                {
+                    zoneOverlayTexture.SetPixel(i, j, Color.clear);
+                }
+            }
+        }
+        zoneOverlayTexture.Apply();
+    }
+
 
     private void InitDirtGrid()
     {
         dirtGrid = new int[dirtLayerData.gridWidth, dirtLayerData.gridHeight];
         crackGrid = new int[dirtLayerData.gridWidth, dirtLayerData.gridHeight];
         zoneGrid = new int[dirtLayerData.gridWidth, dirtLayerData.gridHeight];
+        zoneOverlayGrid = new int[dirtLayerData.gridWidth, dirtLayerData.gridHeight];
 
         for (int i = 0; i < dirtGrid.GetLength(0); i++)
         {
@@ -180,7 +250,7 @@ public class DirtLayer : MonoBehaviour
         );
     }
 
-    private void SpawnHiddenItems()
+    private void StartSpawnHiddenItems()
     {
         for (int i = 0; i < dirtLayerData.guaranteedItemCount; i++)
         {
