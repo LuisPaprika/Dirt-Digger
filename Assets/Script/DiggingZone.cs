@@ -66,6 +66,10 @@ public class DiggingZone : IDragAndDrop
             assignedDirtLayer.SetZoneOverlayGrid(hoveringGrids[0], 0);
             hoveringGrids.RemoveAt(0);
         }
+        else if (hoveringGrids.Count < transform.childCount)
+        {
+            ClearHoveringGrids();
+        }
     }
 
     private void SnapGrid()
@@ -78,14 +82,26 @@ public class DiggingZone : IDragAndDrop
         foreach (Transform child in transform)
         {
             (int, int) dirtGridPosition = UnitConverter.Instance.WorldToDirtGrid(child.position, assignedDirtLayer);
-            if (!assignedDirtLayer.IsDirt(dirtGridPosition) || assignedDirtLayer.IsGridOccupiedByZone(dirtGridPosition))
+            if (occupiedGrids.Contains(dirtGridPosition))
             {
-                isSnapped = false;
-                Debug.Log("Cannot place digging zone here. Either not dirt or already occupied.");
+                continue;
+            }
+            occupiedGrids.Add(dirtGridPosition);
+        }
+
+        if (occupiedGrids.Count != transform.childCount)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        foreach ((int, int) grid in occupiedGrids)
+        {
+            if (!assignedDirtLayer.IsDirt(grid) || assignedDirtLayer.IsGridOccupiedByZone(grid))
+            {
                 Destroy(gameObject);
                 return;
             }
-            occupiedGrids.Add(dirtGridPosition);
         }
 
         zoneCollider.enabled = false; // Disable the collider to prevent further dragging
