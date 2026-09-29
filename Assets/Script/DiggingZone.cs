@@ -153,6 +153,14 @@ public class DiggingZone : IDragAndDrop
                 yield return new WaitForSeconds(0.5f);
                 assignedDirtLayer.DamageDirt(grid);
             }
+            if(zoneType == DiggingZoneManager.DigZoneEnum.Double)
+            {
+                if(Random.value < 0.15f)
+                {
+                    Debug.Log("Double Digging Zone: Added 1 to wallet");
+                    WalletManager.Instance.AddToWallet(1);
+                }
+            }
         }
         DiggingZoneManager.Instance.SetZoneCount(zoneType, zoneData.currentCount + 1);
         Destroy(gameObject);
