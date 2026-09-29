@@ -20,11 +20,11 @@ public class ZoneButton : MonoBehaviour
         UpdateButtonText();
         if(!DiggingZoneManager.Instance.CanSpawnZone(zoneTypeToSpawn))
         {
-            gameObject.GetComponent<Button>().enabled = false;
+            gameObject.GetComponent<Button>().interactable = false;
         }
         else
         {
-            gameObject.GetComponent<Button>().enabled = true;
+            gameObject.GetComponent<Button>().interactable = true;
         }
     }
     public void GetDiggingZone()

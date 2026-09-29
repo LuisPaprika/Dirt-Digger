@@ -41,7 +41,10 @@ public class PlayControl : MonoBehaviour
             if (hit.TryGetComponent(out DirtLayer dirtLayer))
             {
                 if (dirtLayer != DirtLayerSpawner.Instance.GetCurrentDirtLayer())
-                    return;
+                {
+                    continue;
+                }
+                    
 
                 (int, int) clickedGrid = UnitConverter.Instance.WorldToDirtGrid(mouseWorldPosition, dirtLayer);
                 dirtLayer.DamageDirt(clickedGrid);
