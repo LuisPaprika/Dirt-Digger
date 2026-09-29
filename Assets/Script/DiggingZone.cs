@@ -1,9 +1,12 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using System.Collections.Generic;
 using System.Collections;
 
 public class DiggingZone : IDragAndDrop
 {
+    private DiggingZoneManager.DigZoneEnum zoneType;
+    private DiggingZoneManager.DigZoneData zoneData;
     private Collider2D zoneCollider;
     private DirtLayer assignedDirtLayer;
     private bool isSnapped = false;
@@ -31,6 +34,12 @@ public class DiggingZone : IDragAndDrop
         {
             ClearHoveringGrids();
         }
+    }
+
+    public void SetZoneType(DiggingZoneManager.DigZoneEnum type)
+    {
+        zoneType = type;
+        zoneData = DiggingZoneManager.Instance.GetZoneData(zoneType);
     }
 
     private void ClearHoveringGrids()
@@ -61,7 +70,7 @@ public class DiggingZone : IDragAndDrop
             assignedDirtLayer.SetZoneOverlayGrid(dirtGridPosition, 1);
         }
 
-        if (hoveringGrids.Count > transform.childCount)
+        if (hoveringGrids.Count != transform.childCount)
         {
             ClearHoveringGrids();
         }
@@ -86,6 +95,7 @@ public class DiggingZone : IDragAndDrop
 
         if (occupiedGrids.Count != transform.childCount)
         {
+            DiggingZoneManager.Instance.SetZoneCount(zoneType, zoneData.currentCount + 1);
             Destroy(gameObject);
             return;
         }
@@ -94,6 +104,7 @@ public class DiggingZone : IDragAndDrop
         {
             if (!assignedDirtLayer.IsDirt(grid) || assignedDirtLayer.IsGridOccupiedByZone(grid))
             {
+                DiggingZoneManager.Instance.SetZoneCount(zoneType, zoneData.currentCount + 1);
                 Destroy(gameObject);
                 return;
             }
@@ -143,6 +154,7 @@ public class DiggingZone : IDragAndDrop
                 assignedDirtLayer.DamageDirt(grid);
             }
         }
+        DiggingZoneManager.Instance.SetZoneCount(zoneType, zoneData.currentCount + 1);
         Destroy(gameObject);
     }
 

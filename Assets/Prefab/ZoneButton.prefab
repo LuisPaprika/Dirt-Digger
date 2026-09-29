@@ -286,6 +286,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d1db3b9c461eb1c449389c762907ae99, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZoneButton
+  zoneTypeToSpawn: 0
+  zoneCountText: {fileID: 2927263057157520445}
+  buttonTitleText: {fileID: 7686588729520575955}
 --- !u!1 &6689463006934232428
 GameObject:
   m_ObjectHideFlags: 0
@@ -303,7 +306,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1239853769603494231
 RectTransform:
   m_ObjectHideFlags: 0
@@ -563,7 +566,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Zone
+  m_text: Basic
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
