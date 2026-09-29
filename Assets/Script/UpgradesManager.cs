@@ -45,9 +45,14 @@ public class UpgradesManager : MonoBehaviour
         if (CanBuyUpgrade(upgradeType))
         {
             WalletManager.Instance.SpendFromWallet(upgradeData.cost);
-            upgradeData.currentLevel++;
+            upgradeData.currentLevel = Mathf.Clamp(upgradeData.currentLevel + 1, 0, upgradeData.maxLevel);
             upgradeData.cost = UpdateUpgradeCost(upgradeData);
         }
+    }
+
+    public UpgradeData GetUpgradeData(UpgradeType upgradeType)
+    {
+        return upgrades.Find(u => u.type == upgradeType);
     }
 
     public bool CanBuyUpgrade(UpgradeType upgradeType)
@@ -58,6 +63,12 @@ public class UpgradesManager : MonoBehaviour
             return upgradeData.currentLevel < upgradeData.maxLevel && WalletManager.Instance.walletBalance >= upgradeData.cost;
         }
         return false;
+    }
+
+    public int GetCurrentUpgradeLevel(UpgradeType upgradeType)
+    {
+        UpgradeData upgradeData = upgrades.Find(u => u.type == upgradeType);
+        return upgradeData != null ? upgradeData.currentLevel : 0;
     }
 
     private int UpdateUpgradeCost(UpgradeData upgradeData)

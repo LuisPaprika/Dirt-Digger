@@ -149,7 +149,7 @@ GameObject:
   - component: {fileID: 14736959941602392}
   - component: {fileID: 5233628011426978441}
   - component: {fileID: 3020866355410300216}
-  - component: {fileID: 2948435313209004557}
+  - component: {fileID: 6124305825489525888}
   m_Layer: 5
   m_Name: UpgradeButton
   m_TagString: Untagged
@@ -262,9 +262,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2948435313209004557}
-        m_TargetAssemblyTypeName: ZoneButton, Assembly-CSharp
-        m_MethodName: GetDiggingZone
+      - m_Target: {fileID: 6124305825489525888}
+        m_TargetAssemblyTypeName: UpgradeButton, Assembly-CSharp
+        m_MethodName: Upgrade
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -274,7 +274,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
---- !u!114 &2948435313209004557
+--- !u!114 &6124305825489525888
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -283,12 +283,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 4913548681455584975}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d1db3b9c461eb1c449389c762907ae99, type: 3}
+  m_Script: {fileID: 11500000, guid: 2af27b811ab9fd84081525e71da65810, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ZoneButton
-  zoneTypeToSpawn: 0
-  zoneCountText: {fileID: 2927263057157520445}
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeButton
+  upgradeTypeToBuy: 0
+  upgradeLevelText: {fileID: 2927263057157520445}
   buttonTitleText: {fileID: 7686588729520575955}
+  costText: {fileID: 1825275948885609274}
 --- !u!1 &6689463006934232428
 GameObject:
   m_ObjectHideFlags: 0
@@ -306,7 +307,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1239853769603494231
 RectTransform:
   m_ObjectHideFlags: 0
@@ -535,8 +536,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 56.319, y: 33.705}
-  m_SizeDelta: {x: -163.634, y: -97.726}
+  m_AnchoredPosition: {x: 35.351, y: 25.9605}
+  m_SizeDelta: {x: -121.7, y: -82.2371}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3108128998196935803
 CanvasRenderer:

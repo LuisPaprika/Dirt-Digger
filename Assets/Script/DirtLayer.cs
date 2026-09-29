@@ -409,21 +409,6 @@ public class DirtLayer : MonoBehaviour
         spriteRenderer.material.SetTexture("_MaskTex", maskTexture);
     }
 
-    // public void OnGridClicked()
-    // {
-    //     if (!isOnTopLayer)
-    //     {
-    //         return;
-    //     }
-
-    //     Vector2 mouseWorldPosition = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-
-    //     (int, int) clickedGrid = UnitConverter.Instance.WorldToDirtGrid(mouseWorldPosition, this);
-    //     int gridX = clickedGrid.Item1;
-    //     int gridY = clickedGrid.Item2;
-    //     DamageDirt((gridX, gridY));
-    // }
-
     public void SetZoneGrid((int, int) grid, int value)
     {
         if (grid.Item1 < 0 || grid.Item1 >= zoneGrid.GetLength(0) ||
@@ -436,12 +421,12 @@ public class DirtLayer : MonoBehaviour
     }
 
 
-    public void DamageDirt((int, int) grid)
+    public void DamageDirt((int, int) grid, int damageAmount = 1)
     {
         if (dirtGrid[grid.Item1, grid.Item2] == 0)
             return;
 
-        dirtGrid[grid.Item1, grid.Item2]--;
+        dirtGrid[grid.Item1, grid.Item2] -= damageAmount;
         if (dirtGrid[grid.Item1, grid.Item2] <= 0)
         {
             dirtGrid[grid.Item1, grid.Item2] = 0;
@@ -558,7 +543,7 @@ public class DirtLayer : MonoBehaviour
 
                 if (dirtGrid[i, j] > 0)
                 {
-                    DamageDirt((i, j));
+                    DamageDirt((i, j), 1);
                 }
 
             }

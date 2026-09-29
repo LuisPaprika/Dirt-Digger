@@ -45,9 +45,35 @@ public class PlayControl : MonoBehaviour
                     continue;
                 }
                     
-
                 (int, int) clickedGrid = UnitConverter.Instance.WorldToDirtGrid(mouseWorldPosition, dirtLayer);
-                dirtLayer.DamageDirt(clickedGrid);
+                int DMGClickLevel = UpgradesManager.Instance.GetCurrentUpgradeLevel(UpgradesManager.UpgradeType.DMGClick);
+                int damageAmount = 1; // Default damage amount
+                switch (DMGClickLevel)
+                {
+                    case 0:
+                        damageAmount = 1;
+                        break;
+                    case 1:
+                        damageAmount = 2;
+                        break;
+                    case 2:
+                        damageAmount = 3;
+                        break;
+                    case 3:
+                        damageAmount = 4;
+                        break;
+                    case 4:
+                        damageAmount = 5;
+                        break;
+                    case 5:
+                        damageAmount = 6;
+                        break;
+                    default:
+                        damageAmount = 1;
+                        break;
+                }
+                Debug.Log($"Click Damage Amount: {damageAmount}");
+                dirtLayer.DamageDirt(clickedGrid, damageAmount);
             }
         }
     }

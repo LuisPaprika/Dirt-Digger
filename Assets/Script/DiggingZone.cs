@@ -151,7 +151,7 @@ public class DiggingZone : IDragAndDrop
             while (assignedDirtLayer.IsDirt(grid))
             {
                 yield return new WaitForSeconds(0.5f);
-                assignedDirtLayer.DamageDirt(grid);
+                assignedDirtLayer.DamageDirt(grid, 1);
             }
             if(zoneType == DiggingZoneManager.DigZoneEnum.Double)
             {
