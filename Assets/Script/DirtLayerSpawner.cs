@@ -56,6 +56,29 @@ public class DirtLayerSpawner : MonoBehaviour
 
     public void OnDirtLayerCleared()
     {
+        switch (UpgradesManager.Instance.GetCurrentUpgradeLevel(UpgradesManager.UpgradeType.MoneyOnLayerCleared))
+        {
+            case 0:
+                break;
+            case 1:
+                WalletManager.Instance.AddToWallet(100); // Add 10 currency to wallet
+                break;
+            case 2:
+                WalletManager.Instance.AddToWallet(200); // Add 20 currency to wallet
+                break;
+            case 3:
+                WalletManager.Instance.AddToWallet(300); // Add 30 currency to wallet
+                break;
+            case 4:     
+                WalletManager.Instance.AddToWallet(400); // Add 40 currency to wallet
+                break;
+            case 5:
+                WalletManager.Instance.AddToWallet(500); // Add 50 currency to wallet
+                break;
+            default:
+                break;
+        }
+
         layerCount++;
 
         if (layerCount > dirtLayersData[currentDirtLayerIndex].layerCount)

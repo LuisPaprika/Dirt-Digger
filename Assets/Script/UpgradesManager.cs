@@ -4,6 +4,7 @@ using System.Collections.Generic;
 public class UpgradesManager : MonoBehaviour
 {
     public static UpgradesManager Instance { get; private set; }
+    public static event System.Action<UpgradeType> OnUpgradePurchased;
     public enum UpgradeType
     {
         DMGClick,
@@ -31,7 +32,7 @@ public class UpgradesManager : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(this.gameObject);
+            Destroy(gameObject);
         }
         else
         {
@@ -47,6 +48,8 @@ public class UpgradesManager : MonoBehaviour
             WalletManager.Instance.SpendFromWallet(upgradeData.cost);
             upgradeData.currentLevel = Mathf.Clamp(upgradeData.currentLevel + 1, 0, upgradeData.maxLevel);
             upgradeData.cost = UpdateUpgradeCost(upgradeData);
+
+            OnUpgradePurchased?.Invoke(upgradeType);
         }
     }
 

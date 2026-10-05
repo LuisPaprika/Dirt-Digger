@@ -47,7 +47,7 @@ public class PlayControl : MonoBehaviour
                     
                 (int, int) clickedGrid = UnitConverter.Instance.WorldToDirtGrid(mouseWorldPosition, dirtLayer);
                 int DMGClickLevel = UpgradesManager.Instance.GetCurrentUpgradeLevel(UpgradesManager.UpgradeType.DMGClick);
-                int damageAmount = 1; // Default damage amount
+                int damageAmount = 1;
                 switch (DMGClickLevel)
                 {
                     case 0:
@@ -72,7 +72,7 @@ public class PlayControl : MonoBehaviour
                         damageAmount = 1;
                         break;
                 }
-                Debug.Log($"Click Damage Amount: {damageAmount}");
+
                 dirtLayer.DamageDirt(clickedGrid, damageAmount);
             }
         }

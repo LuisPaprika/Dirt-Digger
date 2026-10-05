@@ -34,8 +34,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 56.319, y: -35}
-  m_SizeDelta: {x: -163.634, y: -97.726}
+  m_AnchoredPosition: {x: 37.18577, y: -35}
+  m_SizeDelta: {x: -125.3675, y: -97.726}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7144313021523398367
 CanvasRenderer:
@@ -264,7 +264,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 6124305825489525888}
         m_TargetAssemblyTypeName: UpgradeButton, Assembly-CSharp
-        m_MethodName: Upgrade
+        m_MethodName: BuyUpgrade
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -324,8 +324,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 56.319, y: -0}
-  m_SizeDelta: {x: -163.634, y: -97.726}
+  m_AnchoredPosition: {x: 37.186, y: -3.1889}
+  m_SizeDelta: {x: -125.37, y: -91.3482}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5150126058855791827
 CanvasRenderer:
@@ -594,8 +594,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 13.4
+  m_fontSizeBase: 13.4
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
